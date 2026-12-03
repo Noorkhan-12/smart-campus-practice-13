@@ -282,12 +282,20 @@ describe('checkAvailability — regression suite (past, reversed, 121-min, block
   });
 
   // AC2: booking length ≤ 120 minutes; 121 is one minute over the cap.
-  it('REG-121min: 121-minute duration → unavailable with too_long', () => {
-    const result = checkAvailability(freshRoom(ROOM_R1), 601, 722, FIXED_CURRENT_TIME, bookings);
-    expect(result.status).toBe('unavailable');
-    if (result.status === 'unavailable') {
-      expect(result.reasonKeys).toContain('too_long');
-    }
+  it('REG-121min: conflict-free 121-minute duration → actionable feedback without mutating inputs', () => {
+    const room = structuredClone(ROOM_R1);
+    const roomSnapshot = structuredClone(room);
+    const bookingsSnapshot = structuredClone(bookings);
+
+    const result = checkAvailability(room, 1200, 1321, FIXED_CURRENT_TIME, bookings);
+
+    expect(result).toEqual({
+      status: 'unavailable',
+      reasonKeys: ['too_long'],
+      reasons: ['Your requested booking is 121 minutes; the maximum allowed is 120 minutes, so please shorten your booking.'],
+    });
+    expect(room).toEqual(roomSnapshot);
+    expect(bookings).toEqual(bookingsSnapshot);
   });
 
   // AC3: a blocked room is unavailable regardless of a valid interval.

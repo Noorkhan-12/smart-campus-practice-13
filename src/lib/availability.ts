@@ -56,7 +56,7 @@ export function checkAvailability(
 
   if (end - start > MAX_BOOKING_MINUTES) {
     reasonKeys.push('too_long');
-    reasons.push('Bookings cannot be longer than 120 minutes.');
+    reasons.push(`Your requested booking is ${end - start} minutes; the maximum allowed is ${MAX_BOOKING_MINUTES} minutes, so please shorten your booking.`);
   }
 
   if (room && room.blocked) {
